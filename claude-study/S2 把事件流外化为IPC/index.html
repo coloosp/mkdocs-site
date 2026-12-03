@@ -1,0 +1,6326 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../S1%20%E8%AE%A9Agent%E5%BC%80%E5%A7%8B%E8%BF%90%E8%A1%8C%E5%90%A7/">
+      
+      
+        <link rel="next" href="../S3-trace%E6%95%B0%E6%8D%AE%E6%B5%81%E6%97%B6%E9%97%B4%E7%BA%BF%E4%B8%8Eagent%E8%87%AA%E4%B8%BB%E8%A7%84%E5%88%92/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>S2 把事件流外化为 IPC - Coloop的个人博客</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/transition.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/chatbot.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Roboto font for BOTW theme (Hylia Serif is loaded in extra.css) -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap" rel="stylesheet" />
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#s2-ipc" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Coloop的个人博客" class="md-header__button md-logo" aria-label="Coloop的个人博客" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Coloop的个人博客
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              S2 把事件流外化为 IPC
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="cyan"  aria-label="切换日间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换日间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-orange" data-md-color-accent="teal"  aria-label="切换夜间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换夜间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../%E7%AE%97%E6%B3%95%E7%BB%83%E4%B9%A0/%E7%BB%83%E4%B9%A0%E5%87%86%E5%A4%87/" class="md-tabs__link">
+          
+  
+  
+  算法练习
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%B8%A4%E6%95%B0%E4%B9%8B%E5%92%8C/" class="md-tabs__link">
+          
+  
+  
+  力扣hot100
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../%E7%AE%97%E6%B3%95%E6%9D%82%E8%B0%88/backtrack/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  算法杂谈
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../CpCache/%E9%A1%B9%E7%9B%AE%E7%AE%80%E4%BB%8B/" class="md-tabs__link">
+          
+  
+  
+  缓存系统
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../fiber-lib/%E6%95%85%E4%BA%8B%E5%BC%80%E5%A7%8B/" class="md-tabs__link">
+          
+  
+  
+  协程库
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Claude 学习
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Coloop的个人博客" class="md-nav__button md-logo" aria-label="Coloop的个人博客" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Coloop的个人博客
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    算法练习
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    算法练习
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%AE%97%E6%B3%95%E7%BB%83%E4%B9%A0/%E7%BB%83%E4%B9%A0%E5%87%86%E5%A4%87/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    练习准备
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%AE%97%E6%B3%95%E7%BB%83%E4%B9%A0/%E6%95%B0%E7%BB%84%E4%B8%8E%E5%89%8D%E7%BC%80%E5%92%8C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数组与前缀和
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%AE%97%E6%B3%95%E7%BB%83%E4%B9%A0/%E9%93%BE%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    链表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%AE%97%E6%B3%95%E7%BB%83%E4%B9%A0/%E6%A0%88%E4%B8%8E%E9%98%9F%E5%88%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    栈与队列
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%AE%97%E6%B3%95%E7%BB%83%E4%B9%A0/%E5%AD%97%E7%AC%A6%E4%B8%B2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    字符串
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%AE%97%E6%B3%95%E7%BB%83%E4%B9%A0/%E5%93%88%E5%B8%8C%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    哈希表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%AE%97%E6%B3%95%E7%BB%83%E4%B9%A0/%E4%BA%8C%E5%8F%89%E6%A0%91/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    二叉树
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%AE%97%E6%B3%95%E7%BB%83%E4%B9%A0/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    动态规划
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%AE%97%E6%B3%95%E7%BB%83%E4%B9%A0/%E5%9B%9E%E6%BA%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    回溯
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%AE%97%E6%B3%95%E7%BB%83%E4%B9%A0/%E5%9B%BE%E8%AE%BA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    图论
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%AE%97%E6%B3%95%E7%BB%83%E4%B9%A0/%E6%9C%AA%E5%88%86%E7%B1%BB%E7%AE%97%E6%B3%95%E9%A2%98/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    未分类算法题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    力扣hot100
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    力扣hot100
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%B8%A4%E6%95%B0%E4%B9%8B%E5%92%8C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    两数之和
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%AD%97%E6%AF%8D%E5%BC%82%E4%BD%8D%E8%AF%8D%E5%88%86%E7%BB%84/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    字母异位词分组
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%9C%80%E9%95%BF%E8%BF%9E%E7%BB%AD%E5%AD%90%E5%BA%8F%E5%88%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最长连续子序列
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E7%A7%BB%E5%8A%A80/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    移动0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E7%9B%9B%E6%9C%80%E5%A4%9A%E6%B0%B4%E7%9A%84%E5%AE%B9%E5%99%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    盛最多水的容器
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%B8%89%E6%95%B0%E4%B9%8B%E5%92%8C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    三数之和
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%8E%A5%E9%9B%A8%E6%B0%B4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    接雨水
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%97%A0%E9%87%8D%E5%A4%8D%E5%AD%97%E7%AC%A6%E7%9A%84%E6%9C%80%E9%95%BF%E5%AD%90%E4%B8%B2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    无重复字符的最长子串
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%89%BE%E5%88%B0%E5%AD%97%E7%AC%A6%E4%B8%B2%E4%B8%AD%E6%89%80%E6%9C%89%E5%AD%97%E6%AF%8D%E5%BC%82%E4%BD%8D%E8%AF%8D/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    找到字符串中所有字母异位词
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%92%8C%E4%B8%BAk%E7%9A%84%E5%AD%90%E6%95%B0%E7%BB%84/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    和为k的子数组
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3%E6%9C%80%E5%A4%A7%E5%80%BC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    滑动窗口最大值
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%9C%80%E5%B0%8F%E8%A6%86%E7%9B%96%E5%AD%90%E4%B8%B2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最小覆盖子串
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%9C%80%E5%A4%A7%E5%AD%90%E6%95%B0%E7%BB%84%E5%92%8C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最大子数组和
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%90%88%E5%B9%B6%E5%8C%BA%E9%97%B4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    合并区间
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E8%BD%AE%E8%BD%AC%E6%95%B0%E7%BB%84/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    轮转数组
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E9%99%A4%E4%BA%86%E8%87%AA%E8%BA%AB%E4%BB%A5%E5%A4%96%E7%9A%84%E6%95%B0%E7%BB%84%E4%B9%98%E7%A7%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    除了自身以外的数组乘积
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E7%BC%BA%E5%A4%B1%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AA%E6%AD%A3%E6%95%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    缺失的第一个正数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E7%9F%A9%E9%98%B5%E7%BD%AE%E9%9B%B6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    矩阵置零
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E8%9E%BA%E6%97%8B%E7%9F%A9%E9%98%B5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    螺旋矩阵
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%97%8B%E8%BD%AC%E5%9B%BE%E5%83%8F/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    旋转图像
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%90%9C%E7%B4%A0%E4%BA%8C%E7%BB%B4%E7%9F%A9%E9%98%B5II/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    搜素二维矩阵II
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E7%9B%B8%E4%BA%A4%E9%93%BE%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    相交链表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%8F%8D%E8%BD%AC%E9%93%BE%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    反转链表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%9B%9E%E6%96%87%E9%93%BE%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    回文链表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E7%8E%AF%E5%BD%A2%E9%93%BE%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    环形链表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E7%8E%AF%E5%BD%A2%E9%93%BE%E8%A1%A8II/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    环形链表II
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%90%88%E5%B9%B6%E4%B8%A4%E4%B8%AA%E6%9C%89%E5%BA%8F%E9%93%BE%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    合并两个有序链表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%B8%A4%E6%95%B0%E7%9B%B8%E5%8A%A0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    两数相加
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%88%A0%E9%99%A4%E9%93%BE%E8%A1%A8%E7%9A%84%E5%80%92%E6%95%B0%E7%AC%ACN%E4%B8%AA%E8%8A%82%E7%82%B9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    删除链表的倒数第N个节点
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%B8%A4%E4%B8%A4%E4%BA%A4%E6%8D%A2%E9%93%BE%E8%A1%A8%E4%B8%AD%E7%9A%84%E8%8A%82%E7%82%B9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    两两交换链表中的节点
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/K%E4%B8%AA%E4%B8%80%E7%BB%84%E7%BF%BB%E8%BD%AC%E9%93%BE%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K个一组翻转链表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E9%9A%8F%E6%9C%BA%E9%93%BE%E8%A1%A8%E7%9A%84%E5%A4%8D%E5%88%B6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    随机链表的复制
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%8E%92%E5%BA%8F%E9%93%BE%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    排序链表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%90%88%E5%B9%B6k%E4%B8%AA%E5%8D%87%E5%BA%8F%E9%93%BE%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    合并k个升序链表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/LRU%E7%BC%93%E5%AD%98/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LRU缓存
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E4%B8%AD%E5%BA%8F%E9%81%8D%E5%8E%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    二叉树的中序遍历
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%9C%80%E5%A4%A7%E6%B7%B1%E5%BA%A6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    二叉树的最大深度
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E7%BF%BB%E8%BD%AC%E4%BA%8C%E5%8F%89%E6%A0%91/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    翻转二叉树
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%AF%B9%E7%A7%B0%E4%BA%8C%E5%8F%89%E6%A0%91/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    对称二叉树
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E7%9B%B4%E5%BE%84/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    二叉树的直径
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    二叉树的层序遍历
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%B0%86%E6%9C%89%E5%BA%8F%E6%95%B0%E7%BB%84%E8%BD%AC%E5%8C%96%E4%B8%BA%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    将有序数组转化为二叉搜索树
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E9%AA%8C%E8%AF%81%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    验证二叉搜索树
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E4%B8%AD%E7%AC%ACK%E5%B0%8F%E7%9A%84%E5%85%83%E7%B4%A0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    二叉搜索树中第K小的元素
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E5%8F%B3%E8%A7%86%E5%9B%BE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    二叉树的右视图
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%BA%8C%E5%8F%89%E6%A0%91%E5%B1%95%E5%BC%80%E6%88%90%E9%93%BE%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    二叉树展开成链表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%BB%8E%E5%89%8D%E5%BA%8F%E5%92%8C%E4%B8%AD%E5%BA%8F%E9%81%8D%E5%8E%86%E6%9E%84%E9%80%A0%E4%BA%8C%E5%8F%89%E6%A0%91/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    从前序和中序遍历构造二叉树
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E8%B7%AF%E5%BE%84%E6%80%BB%E5%92%8CIII/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    路径总和III
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    二叉树的公共祖先
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%9C%80%E5%A4%A7%E8%B7%AF%E5%BE%84%E5%92%8C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    二叉树的最大路径和
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%B2%9B%E5%B1%BF%E6%95%B0%E9%87%8F/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    岛屿数量
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E8%85%90%E7%83%82%E7%9A%84%E6%A9%98%E5%AD%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    腐烂的橘子
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E8%AF%BE%E7%A8%8B%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    课程表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%AE%9E%E7%8E%B0%E5%89%8D%E7%BC%80%E6%A0%91/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    实现前缀树
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%85%A8%E6%8E%92%E5%88%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    全排列
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%AD%90%E9%9B%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    子集
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E7%94%B5%E8%AF%9D%E5%8F%B7%E7%A0%81%E7%9A%84%E5%AD%97%E6%AF%8D%E7%BB%84%E5%90%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    电话号码的字母组合
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E7%BB%84%E5%90%88%E6%80%BB%E5%92%8C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    组合总和
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%8B%AC%E5%8F%B7%E7%94%9F%E6%88%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    括号生成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%8D%95%E8%AF%8D%E6%90%9C%E7%B4%A2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    单词搜索
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%88%86%E5%89%B2%E5%9B%9E%E6%96%87%E4%B8%B2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分割回文串
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/n%E7%9A%87%E5%90%8E/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    n皇后
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%90%9C%E7%B4%A2%E6%8F%92%E5%85%A5%E4%BD%8D%E7%BD%AE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    搜索插入位置
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%90%9C%E7%B4%A2%E4%BA%8C%E7%BB%B4%E7%9F%A9%E9%98%B5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    搜索二维矩阵
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%9C%A8%E6%8E%92%E5%BA%8F%E6%95%B0%E7%BB%84%E4%B8%AD%E6%9F%A5%E6%89%BE%E5%85%83%E7%B4%A0%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AA%E5%92%8C%E6%9C%80%E5%90%8E%E4%B8%80%E4%B8%AA%E4%BD%8D%E7%BD%AE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    在排序数组中查找元素的第一个和最后一个位置
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%90%9C%E7%B4%A2%E6%97%8B%E8%BD%AC%E6%8E%92%E5%BA%8F%E6%95%B0%E7%BB%84/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    搜索旋转排序数组
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%AF%BB%E6%89%BE%E9%80%89%E6%8B%A9%E6%8E%92%E5%BA%8F%E6%95%B0%E7%BB%84%E4%B8%AD%E7%9A%84%E6%9C%80%E5%B0%8F%E5%80%BC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    寻找选择排序数组中的最小值
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%AF%BB%E6%89%BE%E4%B8%A4%E4%B8%AA%E6%AD%A3%E5%BA%8F%E6%95%B0%E7%BB%84%E7%9A%84%E4%B8%AD%E4%BD%8D%E6%95%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    寻找两个正序数组的中位数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%9C%89%E6%95%88%E7%9A%84%E6%8B%AC%E5%8F%B7/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    有效的括号
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%9C%80%E5%B0%8F%E6%A0%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最小栈
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%AD%97%E7%AC%A6%E4%B8%B2%E8%A7%A3%E7%A0%81/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    字符串解码
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%AF%8F%E6%97%A5%E6%B8%A9%E5%BA%A6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    每日温度
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%9F%B1%E7%8A%B6%E5%9B%BE%E4%B8%AD%E7%9A%84%E6%9C%80%E5%A4%A7%E7%9F%A9%E5%BD%A2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    柱状图中的最大矩形
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%95%B0%E7%BB%84%E4%B8%AD%E7%AC%ACK%E4%B8%AA%E6%9C%80%E5%A4%A7%E5%85%83%E7%B4%A0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数组中第K个最大元素
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%89%8Dk%E4%B8%AA%E9%AB%98%E9%A2%91%E5%85%83%E7%B4%A0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    前k个高频元素
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%95%B0%E6%8D%AE%E6%B5%81%E7%9A%84%E4%B8%AD%E4%BD%8D%E6%95%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据流的中位数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%B9%B0%E5%8D%96%E8%82%A1%E7%A5%A8%E7%9A%84%E6%9C%80%E4%BD%B3%E6%97%B6%E6%9C%BA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    买卖股票的最佳时机
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E8%B7%B3%E8%B7%83%E6%B8%B8%E6%88%8F/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    跳跃游戏
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E8%B7%B3%E8%B7%83%E6%B8%B8%E6%88%8FII/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    跳跃游戏II
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%88%92%E5%88%86%E5%AD%97%E6%AF%8D%E5%8C%BA%E9%97%B4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    划分字母区间
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E7%88%AC%E6%A5%BC%E6%A2%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    爬楼梯
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%9D%A8%E8%BE%89%E4%B8%89%E8%A7%92/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    杨辉三角
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%89%93%E5%AE%B6%E5%8A%AB%E8%88%8D/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    打家劫舍
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%AE%8C%E5%85%A8%E5%B9%B3%E6%96%B9%E6%95%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    完全平方数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E9%9B%B6%E9%92%B1%E5%85%91%E6%8D%A2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    零钱兑换
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%8D%95%E8%AF%8D%E6%8B%86%E5%88%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    单词拆分
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%9C%80%E9%95%BF%E9%80%92%E5%A2%9E%E5%AD%90%E5%BA%8F%E5%88%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最长递增子序列
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%B9%98%E7%A7%AF%E6%9C%80%E5%A4%A7%E5%AD%90%E6%95%B0%E7%BB%84/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    乘积最大子数组
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%88%86%E5%89%B2%E7%AD%89%E5%92%8C%E5%AD%90%E9%9B%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分割等和子集
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%9C%80%E9%95%BF%E6%9C%89%E6%95%88%E6%8B%AC%E5%8F%B7/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最长有效括号
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%B8%8D%E5%90%8C%E8%B7%AF%E5%BE%84/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    不同路径
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%9C%80%E5%B0%8F%E8%B7%AF%E5%BE%84%E5%92%8C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最小路径和
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%9C%80%E9%95%BF%E5%9B%9E%E6%96%87%E5%AD%90%E4%B8%B2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最长回文子串
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%9C%80%E9%95%BF%E5%85%AC%E5%85%B1%E5%AD%90%E5%BA%8F%E5%88%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最长公共子序列
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E7%BC%96%E8%BE%91%E8%B7%9D%E7%A6%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    编辑距离
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%8F%AA%E5%87%BA%E7%8E%B0%E4%B8%80%E6%AC%A1%E7%9A%84%E6%95%B0%E5%AD%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    只出现一次的数字
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%A4%9A%E6%95%B0%E5%85%83%E7%B4%A0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    多数元素
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E9%A2%9C%E8%89%B2%E5%88%86%E7%B1%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    颜色分类
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E4%B8%8B%E4%B8%80%E4%B8%AA%E6%8E%92%E5%88%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    下一个排列
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E5%AF%BB%E6%89%BE%E9%87%8D%E5%A4%8D%E6%95%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    寻找重复数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E5%8A%9B%E6%89%A3hot100/%E6%95%85%E4%BA%8B%E6%A2%97%E6%A6%82/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    故事梗概
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%AE%97%E6%B3%95%E6%9D%82%E8%B0%88/backtrack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    算法杂谈
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    缓存系统
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    缓存系统
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CpCache/%E9%A1%B9%E7%9B%AE%E7%AE%80%E4%BB%8B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    项目简介
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CpCache/LRU%E7%AE%97%E6%B3%95%E6%9C%B4%E7%B4%A0%E5%AE%9E%E7%8E%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LRU算法朴素实现
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CpCache/%E9%A2%9D%E5%A4%96%E7%9F%A5%E8%AF%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    额外知识
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CpCache/%E7%BC%93%E5%AD%98%E7%AD%96%E7%95%A5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    缓存策略
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CpCache/LRU%E7%AE%97%E6%B3%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LRU算法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CpCache/LFU%E7%AE%97%E6%B3%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LFU算法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CpCache/ARC%E7%AE%97%E6%B3%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ARC算法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CpCache/%E5%8A%9F%E8%83%BD%E6%B5%8B%E8%AF%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    功能测试
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CpCache/%E7%BC%96%E8%AF%91%E8%BF%90%E8%A1%8C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    编译运行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CpCache/%E4%B8%80%E4%BA%9B%E5%B0%BE%E5%A3%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    一些尾声
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    协程库
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    协程库
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fiber-lib/%E6%95%85%E4%BA%8B%E5%BC%80%E5%A7%8B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    故事开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fiber-lib/%E7%9F%A5%E8%AF%86%E7%A7%AF%E7%B4%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    知识积累
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fiber-lib/1Thread/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thread
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fiber-lib/2Fiber/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fiber
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fiber-lib/3Scheduler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fiber-lib/4Timer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fiber-lib/5iomanager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    iomanager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fiber-lib/epoll/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    epoll
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fiber-lib/FdManager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FdManager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fiber-lib/6hook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    hook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fiber-lib/%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    性能测试
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fiber-lib/%E6%95%85%E4%BA%8B%E5%AE%8C%E7%BB%93/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    故事完结
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Claude 学习
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Claude 学习
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    项目目录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E5%89%8D%E7%BD%AE%E5%89%8D%E7%BD%AE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    大模型基础
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E5%89%8D%E7%BD%AE%E7%9F%A5%E8%AF%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    工程前置知识
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S0%E9%A1%B9%E7%9B%AE%E5%9F%BA%E7%A1%80%E6%9E%B6%E6%9E%84/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S0 项目基础架构
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S1%20%E8%AE%A9Agent%E5%BC%80%E5%A7%8B%E8%BF%90%E8%A1%8C%E5%90%A7/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S1 让 Agent 开始运行吧
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S2 把事件流外化为 IPC
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S2 把事件流外化为 IPC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        名词解释
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        从1到2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#main" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        从main再一次开始的路径
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="从main再一次开始的路径">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cmd_run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cmd_run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_run_async" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        _run_async 前半
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="_run_async 前半">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#socketclient" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SocketClient
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SocketClient">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.建立连接
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2on_event" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.推送事件on_event
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3send_command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.发送命令send_command()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4run_event_loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.run_event_loop读取循环
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5_dispatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5._dispatch派遣函数
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run_async" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        run_async后半
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="run_async后半">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.发出两种请求
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.循环接收任务
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.关闭连接
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        目前的流程图
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pyprojecttoml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        从更早之前的pyproject.toml理解这一切
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="从更早之前的pyproject.toml理解这一切">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#apppysocket_serverpyhandler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        app.py,socket_server.py与三个注册handler
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="app.py,socket_server.py与三个注册handler">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#socket_serverpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        把视角转向socket_server.py吧
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contextvar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        上下文变量ContextVar
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_agent_run_handler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        交给守护进程启动的_agent_run_handler
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ipc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IPC事件广播
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="IPC事件广播">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.订阅函数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2handle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.handle处理函数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_matches_topic-_matches_scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        _matches_topic 与 _matches_scope 匹配函数
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        事件回放
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tui客户端
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="tui客户端">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        超长马拉松
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_socket_loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        _socket_loop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tui_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tui流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        最终全流程
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S3-trace%E6%95%B0%E6%8D%AE%E6%B5%81%E6%97%B6%E9%97%B4%E7%BA%BF%E4%B8%8Eagent%E8%87%AA%E4%B8%BB%E8%A7%84%E5%88%92/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S3 Trace 数据流与 Agent 自主规划
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S4-session%E4%B8%8Eagent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S4 Session 与 Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S5-%E7%BB%99%E5%B7%A5%E5%85%B7%E5%8A%A0%E4%B8%8A%E5%AE%89%E5%85%A8%E9%94%81/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S5 给工具加上安全锁
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S6-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S6 上下文压缩
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S7-Skills%EF%BC%8CSubagent%EF%BC%8CMCP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S7 Skills、Subagent 与 MCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        名词解释
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        从1到2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#main" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        从main再一次开始的路径
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="从main再一次开始的路径">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cmd_run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cmd_run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_run_async" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        _run_async 前半
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="_run_async 前半">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#socketclient" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SocketClient
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SocketClient">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.建立连接
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2on_event" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.推送事件on_event
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3send_command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.发送命令send_command()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4run_event_loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.run_event_loop读取循环
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5_dispatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5._dispatch派遣函数
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run_async" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        run_async后半
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="run_async后半">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.发出两种请求
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.循环接收任务
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.关闭连接
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        目前的流程图
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pyprojecttoml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        从更早之前的pyproject.toml理解这一切
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="从更早之前的pyproject.toml理解这一切">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#apppysocket_serverpyhandler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        app.py,socket_server.py与三个注册handler
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="app.py,socket_server.py与三个注册handler">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#socket_serverpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        把视角转向socket_server.py吧
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contextvar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        上下文变量ContextVar
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_agent_run_handler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        交给守护进程启动的_agent_run_handler
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ipc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IPC事件广播
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="IPC事件广播">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.订阅函数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2handle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.handle处理函数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_matches_topic-_matches_scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        _matches_topic 与 _matches_scope 匹配函数
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        事件回放
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tui客户端
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="tui客户端">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        超长马拉松
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_socket_loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        _socket_loop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tui_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tui流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        最终全流程
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+                  
+
+
+
+<h1 id="s2-ipc">S2 把事件流外化为IPC</h1>
+<h2 id="_1">名词解释</h2>
+<p>可能各位遗忘掉了一些关键性的名词，在这里解释一下更好理解后面的过程
+- IPC:进程间通信。进程是操作系统资源分配的最小单位，每个进程都有自己的虚拟地址空间，A进程不能直接读写B进程的内存，如果它们要交换数据、发通知、做同步，需要操作系统提供一套机制，即IPC
+- CLI：命令行界面，我们正在用到的交互形式，当输入文本命令后，解析完成程序执行后把结果打印到终端中，在这个项目中我们一般指客户端打开的进程部分
+- daemon：守护进程，一个长期在后台运行的进程，特点是不依附任何终端，无人与之交互，启动后一直挂着等待事件或请求，直到被显示关闭，在这个项目中指kama-core。这个词的来源挺有趣的，有兴趣可以去了解一下？</p>
+<h2 id="12">从1到2</h2>
+<p>如果你关注过s1阶段的代码结构，我们进入main之后很自然地执行了构造Agentrunner的函数，然后通过runner实现了一系列操作，包括调度大模型，事件总线EventBus，工具调用等等
+<img alt="" src="../images/416014880996939.png" /></p>
+<p>不过问题是这些操作都是在我们发起<code>uv run kama run --goal "输入的命令"</code>后完成的，也就是全程守护进程，也就是kama-core并没有参与，不信你可以去看全程kama-core在命令行有没有动静。显然kama-core在s0的ping时建立了通信，但我们在s1阶段的全程都把它给忘了</p>
+<p>这样真的好吗？当然不好，首先是执行任务本来就不应该交给客户端，其次是试想真实场景中，我打开一个智能体询问一些事情，但是因为信号不好或者其他问题，我的客户端断连了，那本次的所有消息历史全部完蛋；并且由于客户端进程是私有的关系，不允许有其他客户端看到本次的消息历史，也就是说如果上下文长度用光了，那这段对话也不能继续</p>
+<p>所以本阶段的目标就是当kama  cli进程只负责连接，订阅，发出命令与等待结果，剩下的交给kama-core来做</p>
+<h2 id="main">从main再一次开始的路径</h2>
+<p>按照思路，我们检查一下main的执行
+在s2阶段我们添加了一些在cli中关于kama-core的操作命令，我们可以查询开始与停止kama-core
+<img alt="" src="../images/473427105343069.png" /></p>
+<p>不过我们的<code>cmd_run</code>入口依旧没有变动，也就是一开始依旧是从这里开始的</p>
+<h3 id="cmd_run">cmd_run</h3>
+<p>我们的cmd_run依旧在cli/commands/run.py中
+不过函数已经发生了变化，这里在异步执行<code>_run_async</code>的函数，这个函数就在cmd_run的上面
+<img alt="" src="../images/234745114682748.png" /></p>
+<h3 id="_run_async"><code>_run_async</code> 前半</h3>
+<p>对于<code>_run_async</code>我们需要拆成两部分，我们先理解如何构造客户端与TCP连接
+以及一个内嵌的回调on_event</p>
+<pre><code># 异步核心：连接 daemon，订阅事件，触发 run，等待 run.finished
+# 接收目标文本和配置，返回一个整数作为进程退出码
+async def _run_async(goal: str, config: KamaConfig) -&gt; int:
+    # 建立客户端，参数为127.0.0.1和7437，是我们的daemon监听端口
+    client = SocketClient(config.host, config.port)
+    try:
+        await client.connect() # 这里才开始分配给客户端端口以及与daemon连接
+    except (ConnectionRefusedError, OSError):
+        print(f&quot;error: core not running ({config.host}:{config.port})&quot;, file=sys.stderr)
+        return 1
+
+    printer = StdoutPrinter()
+    finished = asyncio.Event() #完成信号
+    exit_code = 0 #退出码
+
+    # 内嵌回调，python就是自由，这个函数是为了解析服务端来的各种推送事件并且打印或者处理结束事件
+    async def on_event(event: dict[str, Any]) -&gt; None:
+        # nonlocal意思是在嵌套函数里，声明某个变量不是本函数的局部变量，也不是全局变量，而是外层函数作用域里的变量
+        # 表明这里的退出码是外层的退出码，并且允许直接修改它
+        nonlocal exit_code
+        await printer.handle(event) 
+        # StdoutPrinter实例返回的run.finished是终局事件
+        if event.get(&quot;type&quot;) == &quot;run.finished&quot;:
+            # 错误时返回1或者其他错误码，返回0表示 本次调用成功
+            if event.get(&quot;status&quot;) != &quot;success&quot;:
+                exit_code = 1
+            finished.set() #把事件设为已触发，唤醒所有正在 wait() 的协程
+
+    client.on_event(on_event) #加入_event_handlers列表
+</code></pre>
+<p>关于最后的finished的原理，可以到前置知识中了解asyncio.Event的原理，这是一个对于协程的标志位</p>
+<h4 id="socketclient">SocketClient</h4>
+<p>关于很多具体实现细节，我认为应该先看SocketClient类中的实现
+抱歉这里确实有点混乱，如果我们只看run_async我们大多数关于SocketClient的内容并不理解，但是我们如果看ScoketClient又很难以其他地方建立联系</p>
+<h5 id="1">1.建立连接</h5>
+<p>在<code>run_async</code>中存在建立两端的连接
+<code>await client.connect() # 这里才开始分配给客户端端口以及与daemon连接</code>
+而这段代码在SocketClient中是这样实现的:</p>
+<pre><code>    # reader和writer获取到socket
+    async def connect(self) -&gt; None:
+        self._reader, self._writer = await asyncio.open_connection(
+            self._host, self._port, limit=_MAX_LINE_BYTES
+        )
+</code></pre>
+<p>关于reader和writer的具体内容请看前置知识中有解释，这是一堆对于socket的高级封装实例，不过我们这里可以简单理解为读和写的管道或连接</p>
+<h5 id="2on_event">2.推送事件on_event</h5>
+<p>在run_async中有:
+<code>client.on_event(on_event) #加入_event_handlers列表</code>
+在SocketClient中的实现是：</p>
+<pre><code>def on_event(self, handler: EventHandler) -&gt; None:
+        self._event_handlers.append(handler)
+</code></pre>
+<p>虽然两者都是on_event但请注意并不一样
+一个是作为回调参数在run.py中的on_event，在run.py中有具体的实现逻辑，一个是socket_client中的on_event,只是负责将对应on_event加入到_event_handlers列表中，而在后面的dispatch中执行
+而_event_handlers是存储事件处理函数的列表<code>list[EventHandler] = []</code></p>
+<p>这里应该说明清楚,run.py中的on_event是负责解析服务端推送过来的事件：展示事件内容，并在收到结束事件时通知主任务
+对应事件在run.py中StdoutPrinter解析有：
+- run.started：记录开始时间，打印运行编号。
+- step.started：打印当前步骤开始规划。
+- llm.token：输出模型生成的文本片段，不立即换行。
+- tool.call_started：打印工具名称和参数。
+- tool.call_finished：打印工具执行成功及耗时。
+- tool.call_failed：向 stderr 打印工具错误。
+- step.finished：打印步骤结束。
+- run.finished：打印最终状态、步数和总耗时。</p>
+<p>请各位先小心这里关于EventHandler，具体细节我们到下面的dispatch函数再说明，这里各位只需要知道是将run_async的on_event塞入了SocketClient的_event_handlers就行</p>
+<h5 id="3send_command">3.发送命令send_command()</h5>
+<p>这里出现了一个重要的概念，future未来容器，这表示当前还为空但未来会为其填补上，如果各位不了解可以去看看前置知识中的相关概念
+我们先说关于_pending是什么
+<code>self._pending: dict[str, asyncio.Future[dict[str, Any]]] = {}</code>
+前面的str是请求id，在<code>send_command()</code>中随机生成<code>req_id = str(uuid.uuid4())</code>
+而请求表_pending和fut的关系是这样的
+<code>self._pending[req_id] = fut</code>
+这其实说明fut是命令请求返回的命令响应结果，既然是响应结果，那自然不能立即获得，这也是为什么后面会有等待结果的<code>return await fut</code></p>
+<p>然后再把这一段说完</p>
+<pre><code>self._writer.write(request.model_dump_json().encode() + b&quot;\n&quot;) #写入缓存
+        await self._writer.drain() #等待写入缓冲区压力降低到水位线
+</code></pre>
+<p>这里属于TCP通信了，也就是把我们的请求转换为字节流写入连接中，发送给服务端
+各位可以理解为一根管子，我们从这端读写发送给对端，现在我们发送了请求，在未来一段时间后就可以收到回信了，可以在<code>run_event_loop</code>中读取响应</p>
+<h5 id="4run_event_loop">4.run_event_loop读取循环</h5>
+<p>在看socketclient的具体实现之前，我们可以留意到在run.py中有
+<code>loop_task = asyncio.create_task(client.run_event_loop())</code>
+在我们说明完socketclient之后我们就会回来继续讲解loop_task与run_async的组成与关系
+在函数中有这样的部分</p>
+<pre><code>while True:
+                try:
+                    #逐行读取缓冲区信息
+                    line = await self._reader.readline()
+                except (ConnectionResetError, OSError):
+                    break
+                if not line:  #返回空字符串说明到达EOF
+                    break
+                await self._dispatch(line) #将所有消息交给派遣函数
+</code></pre>
+<p>说明这是一个反复读取的循环，只要当连接建立并且缓冲区一直有信息就会反复读取
+这里<code>line = await self._reader.readline()</code>不一定是之前在<code>self._writer.write(request.model_dump_json().encode() + b"\n")</code>写入请求的响应，也可能是其他的事件推送消息</p>
+<p>咳咳，那我们应该正式说明在我们的TCP连接中存在两种消息
+- 命令响应：JSON-RPC格式，带有"jsonrpc:":"2.0"和"id"字段，是对应之前某次发出的命令请求send_command()
+发出于<code>socket_server.py</code>中的</p>
+<pre><code> result_data: Any = result.model_dump() if isinstance(result, BaseModel) else result
+        await self._send(writer, JsonRpcSuccess(id=req.id, result=result_data))
+</code></pre>
+<p>对于JsonRpcSuccess的结构，在<code>envelope.py</code>中：</p>
+<pre><code>class JsonRpcSuccess(BaseModel):
+    jsonrpc: Literal[&quot;2.0&quot;] = &quot;2.0&quot;
+    id: str
+    result: Any
+</code></pre>
+<ul>
+<li>事件推送：带有"kind":"event"字段，是守护进程主动发来的
+发出于<code>ipc_broadcaster.py</code>中的</li>
+</ul>
+<pre><code>envelope = EventPushEnvelope(event=event_dict)
+                sub.writer.write(envelope.model_dump_json().encode() + b&quot;\n&quot;)
+</code></pre>
+<p>我们再来复习一遍EventPushEnvelope的结构,在<code>envelope.py</code>中</p>
+<pre><code>class EventPushEnvelope(BaseModel):
+    kind: Literal[&quot;event&quot;] = &quot;event&quot;
+    event: dict[str, Any]  # Event.model_dump() 的序列化结果
+</code></pre>
+<h5 id="5_dispatch">5._dispatch派遣函数</h5>
+<p>在前面我们也说了在连接中存在两种消息：命令响应和事件推送，而它们会混在一个缓冲区，所以需要在这里进行区分</p>
+<ol>
+<li>命令请求：</li>
+</ol>
+<pre><code>if &quot;jsonrpc&quot; in msg:
+            req_id: str | None = msg.get(&quot;id&quot;) #从msg字典中取出id对应的值存入req_id如果不存在就获得None
+            if req_id and req_id in self._pending:
+                fut = self._pending.pop(req_id) #获取请求结果并在请求表中弹出
+                if not fut.done():
+                    if &quot;error&quot; in msg:
+                        err = msg[&quot;error&quot;]
+                        fut.set_exception(
+                            IpcError(err.get(&quot;code&quot;, -1), err.get(&quot;message&quot;, &quot;unknown&quot;))
+                        )
+                    else:
+                        fut.set_result(msg.get(&quot;result&quot;) or {})
+</code></pre>
+<p>检查获得的消息如果带有'jsonrpc'则说明是JsonRpcSuccess或者JsonRpcError，如果是JsonRpcSuccess说明成功响应，将成功的结果加入到fut反馈给send_command,让对应的send_command等待结束</p>
+<ol>
+<li>事件推送</li>
+</ol>
+<pre><code> elif msg.get(&quot;kind&quot;) == &quot;event&quot;:
+            event_data: dict[str, Any] = msg.get(&quot;event&quot;, {})
+            for handler in self._event_handlers:
+                await handler(event_data)
+</code></pre>
+<p>检查到kind中带有event字段说明是事件推送消息，取出_event_handlers中的handler并且解析
+各位没忘记handler其实是run.py中的on_event对吧，所以这表示解析服务端的事件推送消息</p>
+<h3 id="run_async"><code>run_async</code>后半</h3>
+<p>好，我们应该回来了，在理解socketclient的函数之后，我们应该对于上面这段函数有更深的理解了吧
+接下来的部分是</p>
+<pre><code>loop_task = asyncio.create_task(client.run_event_loop()) #启动一个持续读取消息的任务
+
+    try:
+        await client.send_command(
+            &quot;event.subscribe&quot;,
+            {
+                &quot;topics&quot;: [&quot;run.*&quot;, &quot;step.*&quot;, &quot;tool.*&quot;, &quot;llm.token&quot;, &quot;llm.usage&quot;],
+                &quot;scope&quot;: &quot;global&quot;,
+            },
+        )
+        await client.send_command(&quot;agent.run&quot;, {&quot;goal&quot;: goal})
+    except IpcError as e:
+        print(f&quot;error: {e}&quot;, file=sys.stderr)
+        loop_task.cancel()
+        await client.close()
+        return 1
+
+    await finished.wait()
+
+    loop_task.cancel() #关闭循环读取任务
+    try:
+        await loop_task
+    except asyncio.CancelledError:
+        pass
+
+    await client.close()
+    return exit_code
+</code></pre>
+<p>这里其实可以分成三个部分，循环接收任务，发出两种命令请求，关闭连接</p>
+<h4 id="1_1">1.发出两种请求</h4>
+<p>我们发出的请求会通过服务端<code>socket_server.py</code>中的<code>line = await reader.readline()</code>-&gt;<code>await self._handle_line(line, writer)</code>-&gt;<code>handler = self._handlers.get(req.method)</code>-&gt;<code>result = await handler(req.params)</code>执行
+<strong>可能各位看到这里都昏头了，如果当前不想管我们的请求会怎么进行处理，单纯理解发出请求进入一个黑盒就好，我也觉得后面有点写的太杂了(＃°Д°)</strong>
+我们可以根据send_command对于两种请求进行分割
+对于前者有</p>
+<pre><code>method = &quot;event.subscribe&quot;
+params = {
+    &quot;topics&quot;: [&quot;run.*&quot;, &quot;step.*&quot;, &quot;tool.*&quot;, &quot;llm.token&quot;, &quot;llm.usage&quot;],
+    &quot;scope&quot;: &quot;global&quot;,
+}
+</code></pre>
+<p>而在app.py中可以看到对应方法与对应函数的注册关系
+<img alt="" src="../images/21715622085752.png" width="600" /></p>
+<p>而对应的注册函数则在上面实现</p>
+<pre><code># 注册客户端事件订阅，可选先回放 events.jsonl 历史再接收实时流
+    async def _subscribe_handler(self, params: dict[str, Any]) -&gt; EventSubscribeResult:
+        cmd = EventSubscribeCommand.model_validate(params)
+        writer = get_connection_writer()
+
+        replayed_count = 0
+        if cmd.replay_from_run is not None:
+            replayed_count = await self._replay_events(
+                cmd.replay_from_run, writer, cmd.topics
+            )
+
+        sub_id = self._broadcaster.subscribe(writer, cmd.topics, cmd.scope)
+        return EventSubscribeResult(subscription_id=sub_id, replayed_count=replayed_count)
+</code></pre>
+<p>各位现在就先理解为注册客户端事件订阅就行</p>
+<p>对于后者也在这段代码里面被注册
+<code>server.register("agent.run", self._agent_run_handler)</code>
+而实现函数有在上面</p>
+<pre><code># 启动一次 agent run：立即返回 run_id，后台 task 执行 runner.run()
+    async def _agent_run_handler(self, params: dict[str, Any]) -&gt; AgentRunResult:
+        assert self._config is not None
+        cmd = AgentRunCommand.model_validate(params)
+
+        if self._current_run_task is not None and not self._current_run_task.done():
+            raise RuntimeError(&quot;a run is already in progress&quot;)
+
+        run_id = new_run_id()
+        runner = AgentRunner(self._config, bus=self._bus)
+        self._current_run_task = asyncio.create_task(
+            runner.run(cmd.goal, run_id=run_id)
+        )
+        return AgentRunResult(run_id=run_id)
+</code></pre>
+<h4 id="2">2.循环接收任务</h4>
+<p>其实这一部分只有一小段代码
+<code>loop_task = asyncio.create_task(client.run_event_loop()) #启动一个持续读取消息的任务</code>
+不过这段代码可一点都不简单，我需要讲解一下create_task()的特性，create_task既能创建task，也安排其中的协程运行，不需要手动调用启动，也不需要<code>await loop_task</code>启动它，当主任务挂起时，事件循环就有机会运行接收循环任务，两个任务通过等待交替运行</p>
+<p>流程如下：<code>run_async</code>主任务按顺序执行-&gt;执行到<code>send_command</code>-&gt;执行到<code>return await fut</code>-&gt;事件循环切换到接收任务loop_task-&gt;接收任务loop_task运行,读取数据后交给dispatch()-&gt;执行到没有数据可读后在<code>line = await self._reader.readline()</code>挂起-&gt;事件循环切回主任务run_async-&gt;run_async恢复，await得到结果，继续执行后面的任务</p>
+<h4 id="3">3.关闭连接</h4>
+<pre><code>
+    loop_task.cancel() #关闭循环读取任务
+    try:
+        await loop_task
+    except asyncio.CancelledError:
+        pass
+
+    await client.close()
+    return exit_code
+</code></pre>
+<p>由代码所示，先关闭循环读取任务，再关闭客户端连接，最后返回退出码</p>
+<p>我去，虽然各位看起来只有简单几十行代码，但真的相当相当绕，对于TCP连接产生不同函数的联系以及协程与事件循环导致任务的切换，都让这段代码相当费解，希望各位可以理解到，代码之间的耦合不只是调用和被调用，甚至有更隐藏深层的关系</p>
+<h3 id="_2">目前的流程图</h3>
+<p><img alt="s2" src="../images/47179211101370.png" /></p>
+<h2 id="pyprojecttoml">从更早之前的pyproject.toml理解这一切</h2>
+<p>其实我们到目前为止都一直在讲main启动的流程，但其实我们早就知道这是双进程的系统，所以我们一直在研究的是cli的运作流程，那为什么s1不学习守护进程的流程呢？答案是s1的守护进程只注册了ping这一个函数，所以没什么可讲的，好吧，让我们理解一下这几个部分是怎么运作的吧
+<img alt="" src="../images/532116135873086.png" /></p>
+<p>在pyproject.toml里面说明很清楚了，当我们运行<code>uv run kama ...</code>时会启动main，如果这时候是<code>uv run kama run --goal "..."</code>则会进入cmd_run函数
+让我们首先理清楚s1和s2两个进程分别流程顺序的区别吧:</p>
+<p>S1：</p>
+<ul>
+<li><code>uv run kama run --goal "..."</code>:cli.main-&gt;cli.run.cmd_run-&gt;asyncio.run-&gt;runner.run-&gt;loop.run</li>
+<li><code>uv run kama-core</code>:app.run-&gt;asyncio.run()-&gt;CoreApp().run()-&gt;server.start()-&gt;core.ping</li>
+</ul>
+<p><img alt="" src="../images/429853722856902.png" /></p>
+<p>S2：</p>
+<ul>
+<li><code>uv run kama run --goal "..."</code>:cli.main-&gt;cli.run.cmd_run-&gt;asyncio.run-&gt;_run_async-&gt;client.send_command/client.run_event_loop()</li>
+<li><code>uv run kama-core</code>:app.run-&gt;asyncio.run()-&gt;CoreApp().run()-&gt;server.start()-&gt;(core.ping,agent.run,event.subscribe)</li>
+</ul>
+<p><img alt="" src="../images/266971625836591.png" /></p>
+<p>可以发现s2多了三个函数，而且我们的agentrunner与loop在哪里调用得从后面说起了</p>
+<h3 id="apppysocket_serverpyhandler"><code>app.py</code>,<code>socket_server.py</code>与三个注册handler</h3>
+<p>在前面我们说在注册了三个handler函数，这三个handler在<code>app.py</code>的上方都有实现
+要找到它们的调用位置我们需要从<code>socket_server</code>说起</p>
+<h4 id="socket_serverpy">把视角转向<code>socket_server.py</code>吧</h4>
+<p>我们从start方法开始看起，前半部分是测试连接，后半部分有一个函数是</p>
+<pre><code>self._server = await asyncio.start_server(
+            self._handle_connection,
+            host=self._host,
+            port=self._port,
+            limit=_MAX_LINE_BYTES,
+        )
+</code></pre>
+<p>其负责监听TCP连接，当有客户端连接进来时就执行对应函数
+<code>host</code>与<code>port</code>是监听的地址与端口
+<code>_handle_connection</code>是对应连接的处理函数
+<code>limit</code>是每条连接的StreamReader读取限制</p>
+<p>顺着<code>_handle_connection</code>依次的链路是<code>_handle_connection</code>-&gt;<code>_read_loop</code>-&gt;<code>_handle_line</code>-&gt;<code>handler</code>
+到了handler就会根据请求req中的<code>req.method</code>执行对应handler
+不过你们可能发现了一个神奇的参数叫做<code>ContextVar</code></p>
+<h4 id="contextvar">上下文变量ContextVar</h4>
+<p>首先解释ContextVar是用来管理当前任务的上下文变量的，避免在多个任务中来回切换导致全局变量丢失获取无法获取到对应变量
+也可以了解这篇<a href="https://blog.csdn.net/fydw_715/article/details/149227323">Python contextvars：跨异步任务的上下文管理利器</a>
+上下文变量的定义是在<code>socket_server.py</code>的开头
+<code>_writer_var: ContextVar[asyncio.StreamWriter] = ContextVar("_writer_var")</code>
+其需要存储的实例是writer连接，而这个连接只会在<code>_handle_connection</code>的参数中传入
+谁需要这个writer的值呢？
+我们回过来再看这里
+<code>_writer_var.set(writer)</code>这表示将writer存入上下文中，当前任务(Task)中的上下文</p>
+<pre><code>def get_connection_writer() -&gt; asyncio.StreamWriter:
+    return _writer_var.get()
+</code></pre>
+<p>表示取出这个writer
+这个函数的调用要回看app.py中的这个函数
+<img alt="" src="../images/479052420827262.png" /></p>
+<p>因为事件广播需要注册并将事件信息写入对应连接的TCP缓存
+那为什么不作为参数传入呢？答案是首先，所有 handler的执行都是只传入params的，不能针对<code>_subscribe_handler</code>单独传入writer
+对于<code>_subscribe_handler</code>的参数，我们回看到<code>run.py</code>
+<img alt="" src="../images/195722993404843.png" /></p>
+<p>果然没有writer连接对吧，而且我们根本就无法传入，因为<code>_subscribe_handler</code>需要服务端的writer，客户端压根没有</p>
+<p>1.来分析调用过程吧</p>
+<pre><code>  _handle_connection()
+         └─ await _read_loop()
+              └─ await _handle_line()
+                   ├─ _writer_var.set(writer_A)
+                   └─ await _subscribe_handler()
+                        └─ get_connection_writer()
+                             └─ _writer_var.get()
+</code></pre>
+<p>我们得到了一些条件，首先params无法获取到writer，想要获取到writer只能跨越模块获取
+其次，writer并不是服务端一开始就能知道的，reader、writer：由前面的 asyncio.start_server 在接受新连接后提供
+2. 全局变量与思考
+虽然需要跨越模组，那我们设置一个全局变量，一开始标记为None，再获取后再更新不行吗？
+在我们做算法题时经常会用到的方法，不过在这里不行，因为这里是多协程并发</p>
+<p>该从哪里讲起来呢？对于上面的调用过程我们称为任务(Task)
+按照我们的运行逻辑
+- 每接收一条连接，asyncio都会为异步回调创建一个Task，两个连接就可以有Task，这些Task共用一个线程，我们的客户端只会有一条线程
+- 把上述各种协程封装到Task中，交给事件循环调度Task需要等待的await处挂起，等待条件满足后再由事件循环安排恢复，再挂起期间其他Task的协程是可以拿到CPU执行权并运行的
+- 我们会发现一个问题，如果把writer变成全局变变量记录，在新的任务某一个时刻，可能会被修改，导致前面的任务拿到了错误的writer</p>
+<p>深呼吸，我们理清楚这几个逻辑，首先我们需要一个类似全局变量的方法来解决<code>_subscribe_handler</code>获取<code>writer</code>的问题，但是全局变量会被修改，那其实ContextVar的处理方法很简单，就是利用每个Task固有的上下文，这个数据容器，存储当前Task的writer，等到需要时再取出，每个Task中的writer是可以不一样的，其用不同的<code>_writer_var</code>标识</p>
+<p>当然对于<code>_subscribe_handler</code>我们还没有认识完，但现在我们换过来吧</p>
+<h3 id="_agent_run_handler">交给守护进程启动的_agent_run_handler</h3>
+<p>我们之前在s1阶段，我们把agent启动与运行都交给客户端进程了，这其实有很大的问题，而我们现在把它转换成handler了，你应该清楚我们对于handler的处理流程了吧</p>
+<p>在最开始客户端在run.py发送了<code>await client.send_command("agent.run", {"goal": goal})</code>的命令，然后被<code>socket_server.py</code>中的<code>_read_loop</code>读取到了，然后执行对应的handler，很合理吧，自然将agent的启动与运行都交给了守护进程，也就是我们的服务端
+不过各位看到这里应该知道后面到底发生了什么吧
+<img alt="" src="../images/526618505727502.png" /></p>
+<p>完整的流程是
+1. <code>await client.send_command("agent.run", {"goal": goal})</code>发出请求信息，说明需要的handler是<code>_agent_run_handler</code>
+2. 服务端通过TCP连接接收到消息，read_loop-&gt;_handle_line，然后解析执行对应handler
+3. 执行<code>_agnet_run_handler</code>,注意这里是服务端创建了新的异步任务Task，现在你应该清楚我们的异步任务到底在做什么了吧
+4. <code>runner.run()</code>订阅事件总线，组装并运行<code>loop.run</code>，写 events.jsonl
+5. <code>loop.run</code>依次执行plan，observe，act三步</p>
+<p>除了<code>asyncio.create_task</code>会创建协程任务，并使用事件循环维护其中的任务，其他的内容和我们s1学习的一样</p>
+<h2 id="ipc">IPC事件广播</h2>
+<p>让我们回到<code>ipc_broadcaster.py</code>吧，这是我们完整链路的最后一块拼图</p>
+<h3 id="1_2">1.订阅函数</h3>
+<p><img alt="" src="../images/134282860014907.png" />
+出现在这里的订阅函数用于对应客户端的订阅，而这个订阅函数在这里调用
+<img alt="" src="../images/422661473709184.png" />
+这也是我们需要使用writer的原因之一</p>
+<h3 id="2handle">2.handle处理函数</h3>
+<p><img alt="" src="../images/431244559360735.png" />
+最关键的是这里将对应的事件消息信息发送到了TCP连接的缓冲中，各位如果没忘掉的话，我们的TCP连接会向用户端写入两种消息，一种是来自大模型的响应消息，一种是这里的事件触发消息，这些消息会一并送到socket_client.py中的dispatch()中完成解析</p>
+<h3 id="_matches_topic-_matches_scope"><code>_matches_topic</code> 与 <code>_matches_scope</code> 匹配函数</h3>
+<p><img alt="" src="../images/520373601677064.png" /></p>
+<p>首选说说静态方法staticmethod，静态方法不需要访问实例属性，通过实例(self)调用时，不会自动传入self</p>
+<p>然后我们来解释第一个事件类型匹配函数
+这里分为event_type,各位在上面追根溯源的话，可以找到其对应事件消息的event字段
+<img alt="" src="../images/265852885346145.png" /></p>
+<p>后面的pattern是topics的元素，这个东西其实我们以前也见过，没错，就是在run.py中用户发出的信息
+<img alt="" src="../images/420143133374930.png" />
+其规则就是满足其中任意一个条件即可，比如run.started对应了run.*</p>
+<p>后面一个函数_matches_scope是范围匹配函数
+因为我们每一轮运行都会启动一个新的agnet任务，产生新的run_id（在app.py)
+<img alt="" src="../images/562232960378950.png" /></p>
+<p>如果scope是global的话就全部通过，否则只允许匹配的run_id允许</p>
+<h2 id="_3">事件回放</h2>
+<p>在我们的<code>_subscribe_handler.py</code>中还有一个函数我们之前没有说明，到现在终于可以把它解释清楚了
+<img alt="" src="../images/240477098470832.png" /></p>
+<p>你知道我们所有的对话都有对应的run_id，这些run_id对应了其的events.jsonl
+比如我们记住这里的run_id
+<img alt="" src="../images/269676208455106.png" /></p>
+<p>到文件夹的对应位置寻找，当然各位也知道events.jsonl的写入是怎么实现的吧
+<img alt="" src="../images/12366679146329.png" /></p>
+<pre><code># 从 events.jsonl 向 writer 回放匹配 topic 的历史事件，返回已回放条数
+    async def _replay_events(
+        self,
+        run_id: str,
+        writer: asyncio.StreamWriter,
+        topics: list[str],
+    ) -&gt; int:
+        # 填入的run_id就是上面上传的cmd.replay_from_run
+        path = events_file(run_id) # 找到对应run_id的event.json路径
+        if not path.exists():
+            return 0
+
+        count = 0
+        # 逐行解析事件
+        for line in path.read_text().splitlines():
+            if not line:
+                continue
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            event_type: str = event.get(&quot;type&quot;, &quot;&quot;) # 获取事件类型
+            #如果不是用户要求的事件类型就跳过
+            if not any(fnmatch.fnmatch(event_type, p) for p in topics):
+                continue
+            envelope = EventPushEnvelope(event=event)
+            # 将对应历史事件包装成推送消息写入客户端
+            writer.write(envelope.model_dump_json().encode() + b&quot;\n&quot;)
+            count += 1
+
+        # 完成写入并返回数量，并进行流量控制
+        if count:
+            await writer.drain()
+        return count 
+</code></pre>
+<p>这段代码的含义就是找到对应events.jsonl的位置并且逐个解析事件</p>
+<p>不过各位可能会疑惑一点就是<code>cmd.replay_from_run</code>从哪里来呢？
+可以回看到，在commands.py中存在对应事件注册命令的格式，其中replay_from_run是可选参数，所以我们只需要在send_command的对应参数中填入对应run_id即可
+<img alt="" src="../images/318453843439583.png" /></p>
+<p><img alt="" src="../images/101405925444708.png" /></p>
+<p>然后我们再试试输入命令会怎么样
+<img alt="" src="../images/483556244914115.png" />
+按照流程我们确实会根据事件的消息打印到终端，不过各位可能也注意到了一点，就是我们本次对话中的消息并没有得到回复，这是因为在历史事件中存在run.finished事件，当on_event读取到时就会finished.set()终止本次对话，如果我们尝试删掉就可以正常出现接下来的对话了</p>
+<h2 id="tui">tui客户端</h2>
+<p>这部分使用<a href="https://textual.textualize.io/">textual</a>实现，感兴趣的话可以深入了解一下</p>
+<h3 id="_4">超长马拉松</h3>
+<p>其实一直从开始到正式调用我们app.py中的代码有相当麻烦的函数调用，各位简单看一下就好，这部分我也看晕了</p>
+<ol>
+<li>我们知道从一开始输入<code>uv run kama-tui</code>会进入tui.<strong>main</strong>:main中
+<img alt="" src="../images/198975194102842.png" /></li>
+</ol>
+<p>2.构造KamaTuiApp对象，并且调用run()方法
+<img alt="" src="../images/80843051435840.png" /></p>
+<ol>
+<li>
+<p>然而这个run方法并不是我们定义的，实际上KamaTuiApp集成了textual中的app
+<img alt="" src="../images/34973413815000.png" /></p>
+</li>
+<li>
+<p>在lib库中可以看到textual中有对应的app.py
+<img alt="" src="../images/88763132335421.png" />
+在这个位置找到run函数
+<img alt="" src="../images/355445102002238.png" /></p>
+</li>
+<li>
+<p>从这里进入run_app()
+<img alt="" src="../images/64645234991698.png" /></p>
+</li>
+<li>
+<p>从run_app进入run_async中
+<img alt="" src="../images/465813500613885.png" />
+7.在大约2220行时有run_async，其运行了_process_messages函数
+<img alt="" src="../images/472077104472683.png" />
+<img alt="" src="../images/199063888931089.png" /></p>
+</li>
+<li>
+<p>在大约3364行中出现_process_messages,而在更下面会运行_dispatch_message
+<img alt="" src="../images/438185891319619.png" />
+<img alt="" src="../images/400484305801114.png" /></p>
+</li>
+<li>
+<p>在另一个模块message.py中，会将Compose修改为on_compose()函数并运行
+<img alt="" src="../images/413377151319730.png" /></p>
+</li>
+<li>
+<p>在on_compose中运行了compose
+<img alt="" src="../images/488485599705504.png" /></p>
+</li>
+</ol>
+<p>欧耶，根据子类发放覆盖父类的原理，这里调用的就是我们的自己写的compose函数
+<img alt="" src="../images/534965683727623.png" /></p>
+<p>看起来确实很痛苦，我也不知道自己讲清楚没有，总之各位记住run之后进入了compose函数就好</p>
+<p><img alt="" src="../images/122485553472543.png" />
+在compose创建完状态栏和日志框之后，我们再回看到_on_compose函数</p>
+<p>11.其会调用mount_all函数，这个调用另一个继承了Widget的Screen
+<img alt="" src="../images/407243501267621.png" />
+<img alt="" src="../images/119596115911954.png" /></p>
+<p><img alt="" src="../images/449225275690185.png" />
+这个函数的作用是把我们创建好的状态栏与日志框加入到屏幕上</p>
+<ol>
+<li>等待上面的mount完成之后继续执行这里的任务中的Mount，按照之前的意思，会转换成我们app.py中的函数on_mount
+<img alt="" src="../images/297345572787594.png" /></li>
+</ol>
+<p>13.
+<img alt="" src="../images/557218931471440.png" />
+- self._socket_loop()：创建网络协程，里面负责连接守护进程、订阅事件、持续接收和断线重连。
+- self.run_worker(...)：Textual 提供的方法，将这个协程作为后台异步任务运行并管理其生命周期。
+- exclusive=True：取消同组中已有的其他 Worker；name="socket" 是给这个 Worker 起名，方便识别。</p>
+<p>可以理解为asyncio.create_task()</p>
+<h3 id="_socket_loop">_socket_loop</h3>
+<p>前面的代码确实有点抽象，各位也不必过于纠结，总之从<code>socket_loop</code>开始理解就好
+该从哪里讲起来呢？
+首先是注意到tui其实是一个新的客户端，它在概念上和其他的cli客户端没有差别，通过RichLog渲染到终端，通过Label显示状态
+不过我们的tui和其他cli是在不同进程的，应该可以理解吧，每一次cli都在不同进程，但守护进程只有一个</p>
+<p><img alt="" src="../images/289785836178392.png" /></p>
+<p>然后会遇到我们的老熟人，客户端的读取循环，这是tui监听的关键，然后注意下面的client.on_event注册的是我们的on_event,其是调用了下面的_handle_event</p>
+<p>然后还请注意这里我们并没有调用run_event_loop,现在还仅仅是循环任务，需要主任务交出CPU执行权才行
+<img alt="" src="../images/190427422070601.png" /></p>
+<p><img alt="" src="../images/191538819248836.png" /></p>
+<p>不过在我们发出"event.subscribe"之前，因为没有向IPC广播注册，所以我们其实是拿不到事件的，所以其实也只有在这之后才会真正开始打印(不过在之前，如果send_command卡住，loop_task是真的会执行的)</p>
+<p>然后一个比较有趣的写法是，我们知道我们的llm.token是按照token发送的(废话)，那如果我们每一次都log.write就会出现比如，'你'，'好'依次到达，但是屏幕上是</p>
+<pre><code>你
+好
+</code></pre>
+<p>这样肯定不美观，所以我们采取的操作是使用缓冲token_buf,当事件是llm.token，先写入token.buf中，如果下一次也是llm.token也写入，直到遇到的不是llm.token,才会执行flush_token，把这些token一次性打印出来
+<img alt="" src="../images/260112479173711.png" /></p>
+<p>剩下的_handle_event就是一些简单的美术设计，这里就不解释了</p>
+<h3 id="tui_1">tui流程</h3>
+<p>这里简化一下关于textual的部分了,作者试试伪代码，或许可以更好表示重要的流程？</p>
+<pre><code class="language-text">启动流程:
+    创建 KamaTuiApp
+    调用 app.run()
+
+    框架调用 compose()，取得状态栏和日志框
+    框架挂载组件
+    框架调用 on_mount()
+        启动 Worker，执行任务 A
+
+
+任务 A：_socket_loop，管理连接:
+    取得状态栏和日志框
+
+    循环:
+        创建 SocketClient
+        等待连接成功
+        登记本地事件回调 on_event
+
+        loop_task ← 创建并启动任务 B
+
+        发送 event.subscribe，并等待响应
+        等待 loop_task 结束
+
+        清理连接，等待后重试
+
+
+任务 B：run_event_loop，接收消息:
+    循环:
+        等待并读取一行消息
+
+        如果读到 EOF:
+            退出循环
+
+        调用 _dispatch(消息)
+            如果是命令响应:
+                完成对应 Future
+            如果是事件推送:
+                调用已登记的 on_event
+                    调用 TUI 的 _handle_event
+                    更新日志框
+</code></pre>
+<p>额，可能写起来更看不懂了，毕竟我们的代码并不是顺序执行的，伪代码可能真的有些麻烦啊</p>
+<p>当然作者用ai做了一个增强版的TUI，不过也只是在文字渲染上，后面我们的tui界面会更高级，借由这个框架，我们还可以做到更多事情
+启动方式是<code>uv run coloop-tui</code>
+功能其实和kama-tui一样</p>
+<h2 id="_5">最终全流程</h2>
+<p>除了TUI，让我们把全部的流程拼凑起来吧，这个阶段我们分离了守护进程与cli和tui的任务，应该对于协程，任务调度与代码流程更加熟悉了吧
+守护进程部分：
+<img alt="守护进程" src="../images/67936389982723.png" />
+其中两个handler的执行流程：
+<img alt="两个handler" src="../images/379434088114859.png" /></p>
+<p>cli进程：
+<img alt="cli进程" src="../images/264365192267084.png" /></p>
+<p>从事件发送到处理：
+<img alt="事件发送到处理" src="../images/360547365263381.png" /></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+  <!-- Giscus 评论区 -->
+  
+  <div id="giscus-container" style="max-width: 800px; margin: 2rem auto; padding: 0 1rem;">
+    <h2 style="border-bottom: 1px solid var(--md-default-fg-color--lightest); padding-bottom: 0.5rem; margin-bottom: 1rem;">💬 评论</h2>
+    <script src="https://giscus.app/client.js"
+        data-repo="coloosp/mkdocs-site"
+        data-repo-id="R_kgDOTub-ow"
+        data-category="General"
+        data-category-id="DIC_kwDOTub-o84DCtSd"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="dark_tritanopia"
+        data-lang="zh-CN"
+        crossorigin="anonymous"
+        async>
+    </script>
+  </div>
+  
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.top", "toc.follow", "navigation.tabs", "header.fixed"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../stylesheets/transition.js"></script>
+      
+        <script src="../../stylesheets/chatbot.js"></script>
+      
+    
+  </body>
+</html>
