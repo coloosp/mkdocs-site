@@ -90,6 +90,17 @@
   <a href="CpCache/项目简介/" class="sheikah-btn golden">阅读文档</a>
 </div>
 
+<div class="sheikah-card">
+  <img class="card-corner tl" src="stylesheets/img/text-ornament-corner.svg" alt="">
+  <img class="card-corner tr" src="stylesheets/img/text-ornament-corner.svg" alt="">
+  <img class="card-corner br" src="stylesheets/img/text-ornament-corner.svg" alt="">
+  <img class="card-corner bl" src="stylesheets/img/text-ornament-corner.svg" alt="">
+  <span class="sheikah-rune">◇ Project 03</span>
+  <h4 style="margin-top:0.3rem;">Claude 学习</h4>
+  <p style="margin-bottom:0.8rem;">用 Python 逐步搭建一个命令行 Agent，记录它如何调用工具、保存对话、压缩上下文，以及通过 MCP 接入外部工具。</p>
+  <a href="claude-study/" class="sheikah-btn golden">阅读文档</a>
+</div>
+
 <!-- 希卡分隔线 -->
 <div class="sheikah-divider">
   <span class="line"></span>

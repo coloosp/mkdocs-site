@@ -142,6 +142,18 @@ nav:
       - hook: fiber-lib/6hook.md
       - 性能测试: fiber-lib/性能测试.md
       - 故事完结: fiber-lib/故事完结.md
+  - Claude 学习:
+      - 项目目录: claude-study/index.md
+      - 大模型基础: claude-study/前置前置.md
+      - 工程前置知识: claude-study/前置知识.md
+      - S0 项目基础架构: claude-study/S0项目基础架构.md
+      - S1 让 Agent 开始运行吧: claude-study/S1 让Agent开始运行吧.md
+      - S2 把事件流外化为 IPC: claude-study/S2 把事件流外化为IPC.md
+      - S3 Trace 数据流与 Agent 自主规划: claude-study/S3-trace数据流时间线与agent自主规划.md
+      - S4 Session 与 Agent: claude-study/S4-session与agent.md
+      - S5 给工具加上安全锁: claude-study/S5-给工具加上安全锁.md
+      - S6 上下文压缩: claude-study/S6-上下文压缩.md
+      - S7 Skills、Subagent 与 MCP: claude-study/S7-Skills，Subagent，MCP.md
 
 # 主题配置
 theme:
@@ -180,6 +192,7 @@ extra_javascript:
   - stylesheets/chatbot.js
 
 markdown_extensions:
+  - attr_list
   - pymdownx.highlight:
       anchor_linenums: true
       line_spans: __span
